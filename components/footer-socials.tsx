@@ -45,7 +45,9 @@ export function FooterSocials() {
               <a
                 className="footer-socialIcon"
                 href={href}
-                aria-label={`${label} profile`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${label} profile (opens in a new tab)`}
               >
                 {icon}
               </a>

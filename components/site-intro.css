@@ -1,0 +1,149 @@
+@property --site-intro-count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@counter-style site-intro-digits {
+  system: extends decimal;
+  pad: 3 "0";
+}
+
+.site-intro {
+  display: none;
+  --intro-hold: 1.38s;
+  --intro-gutter: clamp(20px, 4.2vw, 72px);
+  position: fixed;
+  z-index: 99;
+  inset: 0;
+  place-items: center;
+  overflow: clip;
+  background: #0b0c0a;
+  color: var(--foreground);
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .site-intro {
+    display: grid;
+    animation: site-intro-slide 0.52s cubic-bezier(0.76, 0, 0.24, 1)
+      var(--intro-hold) both;
+  }
+
+  body:has(:focus-visible) .site-intro {
+    display: none;
+  }
+}
+
+.site-intro-brand {
+  position: absolute;
+  top: max(var(--intro-gutter), env(safe-area-inset-top));
+  left: max(var(--intro-gutter), env(safe-area-inset-left));
+  font-size: clamp(10px, 1vw, 13px);
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+}
+
+.site-intro-words {
+  display: grid;
+  place-items: center;
+  font: italic 400 clamp(58px, 11vw, 160px)/1 var(--serif);
+  letter-spacing: -0.035em;
+}
+
+.site-intro-words > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+
+.site-intro-words > :first-child {
+  animation: site-intro-word-out 0.18s ease-in 0.33s both;
+}
+
+.site-intro-words > :nth-child(2) {
+  animation:
+    site-intro-word-in 0.2s ease-out 0.38s both,
+    site-intro-word-out 0.18s ease-in 0.78s forwards;
+}
+
+.site-intro-words > :last-child {
+  animation: site-intro-word-in 0.22s ease-out 0.83s both;
+}
+
+.site-intro-count {
+  position: absolute;
+  right: max(var(--intro-gutter), env(safe-area-inset-right));
+  bottom: max(var(--intro-gutter), env(safe-area-inset-bottom));
+  font: 700 clamp(76px, 14vw, 190px)/0.8 ui-monospace, SFMono-Regular, Consolas,
+    monospace;
+  letter-spacing: 0.015em;
+  counter-reset: intro-progress var(--site-intro-count);
+  animation: site-intro-count var(--intro-hold) linear both;
+}
+
+.site-intro-count::before {
+  content: counter(intro-progress, site-intro-digits);
+}
+
+.site-intro-track {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--stroke);
+}
+
+.site-intro-track > div {
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  animation: site-intro-progress var(--intro-hold) linear both;
+}
+
+@keyframes site-intro-slide {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+
+@keyframes site-intro-word-in {
+  from {
+    opacity: 0;
+    filter: blur(12px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes site-intro-word-out {
+  from {
+    opacity: 1;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    filter: blur(12px);
+  }
+}
+
+@keyframes site-intro-count {
+  from {
+    --site-intro-count: 0;
+  }
+  to {
+    --site-intro-count: 100;
+  }
+}
+
+@keyframes site-intro-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}

@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { CustomCursor } from "@/components/custom-cursor";
 import { Navbar } from "@/components/navbar";
 import { SiteFooter } from "@/components/site-footer";
+import { SiteIntro } from "@/components/site-intro";
 import "./globals.css";
 import "./portfolio.css";
 import "./studio.css";
@@ -45,6 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body
         className={`min-h-full flex flex-col ${clashDisplay.variable} ${instrumentSerif.variable} ${generalSans.variable}`}
       >
+        <SiteIntro />
         <a className="skip-link" href="#main">
           Skip to content
         </a>

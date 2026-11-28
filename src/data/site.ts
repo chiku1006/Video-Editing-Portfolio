@@ -5,6 +5,6 @@ export const contact = {
 
 // Replace null with the confirmed HTTPS profile URL to enable its footer link.
 export const socialProfiles: Record<"instagram" | "fiverr", string | null> = {
-  instagram: null,
-  fiverr: null,
+  instagram: "https://www.instagram.com/urs_ch1ku/",
+  fiverr: "https://www.fiverr.com/soum3n",
 };

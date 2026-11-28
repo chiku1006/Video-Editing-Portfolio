@@ -4,6 +4,8 @@ import gsap from "gsap";
 import localFont from "next/font/local";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { playEntrance, useServerRenderedMount } from "./entrance-motion";
+import { getPendingIntroExit } from "./site-intro";
 const satoshi = localFont({
   src: "../public/fonts/Satoshi-Bold.woff2",
   weight: "700",
@@ -22,23 +24,17 @@ export function Navbar() {
   const pathname = usePathname();
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  const serverRendered = useServerRenderedMount();
   useLayoutEffect(() => {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.fromTo(
-        header.current,
-        { y: -12, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.45,
-          ease: "power3.out",
-          clearProps: "opacity,transform",
-        },
-      );
+      const introExit = getPendingIntroExit();
+      if (header.current && (introExit || !serverRendered.current)) {
+        return playEntrance(header.current, introExit);
+      }
     });
     return () => media.revert();
-  }, []);
+  }, [serverRendered]);
   useEffect(() => {
     const escape = (e: KeyboardEvent) => {
       if (e.key === "Escape" && open) {

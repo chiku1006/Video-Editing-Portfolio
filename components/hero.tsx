@@ -4,6 +4,7 @@ import { MotionGallery } from "@/src/components/MotionGallery";
 import { getShowreel } from "@/src/data/public-assets";
 import { contact } from "@/src/data/site";
 import { HeroBackground } from "./hero-background";
+import { LiquidHeroName } from "./liquid-hero-name";
 import { PageMotion } from "./page-motion";
 
 export function Hero() {
@@ -27,7 +28,7 @@ export function Hero() {
               aria-label="Soumen Mandal"
             >
               <span className="studio-name-mask">
-                <span data-title-enter>Soumen</span>
+                <LiquidHeroName />
               </span>
               <span className="studio-name-mask">
                 <span data-title-enter>

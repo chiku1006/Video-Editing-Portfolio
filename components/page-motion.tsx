@@ -2,6 +2,12 @@
 
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import gsap from "gsap";
+import {
+  entranceStagger,
+  playEntrance,
+  useServerRenderedMount,
+} from "./entrance-motion";
+import { getPendingIntroExit } from "./site-intro";
 
 export function PageMotion({
   children,
@@ -11,6 +17,7 @@ export function PageMotion({
   className?: string;
 }) {
   const container = useRef<HTMLDivElement>(null);
+  const serverRendered = useServerRenderedMount();
 
   useLayoutEffect(() => {
     const scope = container.current;
@@ -18,38 +25,26 @@ export function PageMotion({
 
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", (context) => {
-      const entering = scope.querySelectorAll("[data-page-enter]");
-      const title = scope.querySelectorAll("[data-title-enter]");
-      if (title.length) {
-        gsap.fromTo(
-          title,
-          { yPercent: 104 },
-          {
-            yPercent: 0,
-            duration: 0.74,
-            ease: "power4.out",
-            stagger: 0.09,
-            clearProps: "transform",
-          },
-        );
-      }
-      if (entering.length) {
-        gsap.fromTo(
-          entering,
-          { opacity: 0, y: 18 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.48,
-            ease: "power3.out",
-            stagger: 0.055,
-            clearProps: "opacity,transform",
-          },
-        );
-      }
+      const introExit = getPendingIntroExit();
+      const alreadyVisible = serverRendered.current && !introExit;
+      const entering = scope.querySelectorAll(
+        "[data-page-enter], [data-title-enter]",
+      );
+      const cancelEntrance =
+        entering.length && !alreadyVisible
+          ? playEntrance(entering, introExit, entranceStagger)
+          : undefined;
 
-      const sections = scope.querySelectorAll("[data-scroll-reveal]");
-      if (!sections.length || !("IntersectionObserver" in window)) return;
+      let sections = Array.from(scope.querySelectorAll("[data-scroll-reveal]"));
+      if (alreadyVisible) {
+        sections = sections.filter((section) => {
+          const { top, bottom } = section.getBoundingClientRect();
+          return bottom <= 0 || top >= window.innerHeight;
+        });
+      }
+      if (!sections.length || !("IntersectionObserver" in window)) {
+        return cancelEntrance;
+      }
       gsap.set(sections, { opacity: 0, y: 20 });
       const observer = new IntersectionObserver(
         (entries) => {
@@ -72,7 +67,16 @@ export function PageMotion({
         { threshold: 0.1 },
       );
 
-      sections.forEach((section) => observer.observe(section));
+      let active = true;
+      const observeSections = () => {
+        if (active) sections.forEach((section) => observer.observe(section));
+      };
+      if (introExit) {
+        void introExit.then(observeSections, observeSections);
+      } else {
+        observeSections();
+      }
+
       function revealFocused(event: FocusEvent) {
         if (!(event.target instanceof Element)) return;
         const section = event.target.closest("[data-scroll-reveal]");
@@ -83,13 +87,15 @@ export function PageMotion({
       }
       scope.addEventListener("focusin", revealFocused);
       return () => {
+        active = false;
+        cancelEntrance?.();
         observer.disconnect();
         scope.removeEventListener("focusin", revealFocused);
       };
     });
 
     return () => media.revert();
-  }, []);
+  }, [serverRendered]);
 
   return (
     <div ref={container} className={className}>
