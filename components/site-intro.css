@@ -73,8 +73,7 @@
   position: absolute;
   right: max(var(--intro-gutter), env(safe-area-inset-right));
   bottom: max(var(--intro-gutter), env(safe-area-inset-bottom));
-  font: 700 clamp(76px, 14vw, 190px)/0.8 ui-monospace, SFMono-Regular, Consolas,
-    monospace;
+  font: italic 400 clamp(76px, 14vw, 190px)/0.8 var(--serif);
   letter-spacing: 0.015em;
   counter-reset: intro-progress var(--site-intro-count);
   animation: site-intro-count var(--intro-hold) linear both;
