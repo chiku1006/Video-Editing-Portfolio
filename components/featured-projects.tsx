@@ -1,19 +1,15 @@
 import Link from "next/link";
 import { MotionGallery } from "@/src/components/MotionGallery";
 import { homeFeaturedProjects } from "@/src/data/projects";
-import { hasPublicAsset } from "@/src/data/public-assets";
+import { withMediaAvailability } from "@/src/data/public-assets";
 import { PageMotion } from "./page-motion";
 import "./featured-projects.css";
 
 export function FeaturedProjects() {
   const featured = homeFeaturedProjects
-    .filter(({ videoSrc }) => hasPublicAsset(videoSrc))
-    .slice(0, 4)
-    .map((project) => ({
-      ...project,
-      videoAvailable: true,
-      posterAvailable: hasPublicAsset(project.posterSrc),
-    }));
+    .map(withMediaAvailability)
+    .filter(({ videoSrc, videoAvailable }) => !videoSrc || videoAvailable)
+    .slice(0, 4);
   if (!featured.length) return null;
 
   return (

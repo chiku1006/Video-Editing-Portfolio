@@ -25,6 +25,8 @@ export type GalleryItem = GalleryMedia & {
   duration?: number;
 };
 
+type PlayableGalleryItem = GalleryItem & { videoSrc: string };
+
 type ShortFormDetails = Pick<Project, "category" | "description" | "type">;
 
 type MotionGalleryProps =
@@ -43,7 +45,7 @@ function MotionDialog({
   item,
   onClose,
 }: {
-  item: GalleryItem;
+  item: PlayableGalleryItem;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -120,8 +122,100 @@ function MotionCard({
   onPlaying: (video: HTMLVideoElement) => void;
   onError: (video: HTMLVideoElement) => void;
 }) {
-  const canPreview = item.videoAvailable && (!shortForm || shortForm.featured);
+  const previewSrc =
+    item.videoAvailable && (!shortForm || shortForm.featured)
+      ? item.videoSrc
+      : undefined;
   const descriptionId = shortForm ? `${id}-description` : undefined;
+  const cardProps = {
+    className: "motion-card",
+    "data-no-poster": !item.posterAvailable || undefined,
+    "data-depth": shortForm ? undefined : "",
+  };
+  const content = (
+    <>
+      {item.posterAvailable && (
+        <Image
+          className="motion-poster"
+          src={item.posterSrc}
+          alt={item.posterAlt}
+          sizes={
+            sizes ??
+            (featured
+              ? "(max-width: 640px) 100vw, 1280px"
+              : "(max-width: 640px) 100vw, 55vw")
+          }
+          fill
+          preload={featured}
+          onError={(event) => {
+            event.currentTarget.hidden = true;
+          }}
+        />
+      )}
+      {previewSrc && (
+        <video
+          className="motion-preview"
+          preload="none"
+          muted
+          loop
+          playsInline
+          aria-hidden="true"
+          onPlaying={(event) => onPlaying(event.currentTarget)}
+          onError={(event) => onError(event.currentTarget)}
+        />
+      )}
+      {shortForm?.featured && <span className="motion-badge">Featured</span>}
+      {featured && <span className="motion-badge">★ FEATURED SHOWREEL</span>}
+      {item.videoAvailable && (
+        <span className="motion-play" aria-hidden="true">
+          <Play
+            size={featured || shortForm?.featured ? 24 : 17}
+            fill="currentColor"
+            strokeWidth={0}
+          />
+        </span>
+      )}
+      {!item.videoSrc && (
+        <span className="motion-duration motion-coming-soon">Coming Soon</span>
+      )}
+      {shortForm ? (
+        <>
+          {item.videoAvailable && item.duration !== undefined && (
+            <span className="motion-duration">{formatTime(item.duration)}</span>
+          )}
+          {item.videoSrc && !item.videoAvailable && (
+            <span className="motion-duration">Unavailable</span>
+          )}
+          <span className="motion-caption short-form-caption">
+            <span className="motion-label">{shortForm.category}</span>
+            <span className="motion-title">{item.title}</span>
+            <span id={descriptionId} className="short-form-description">
+              {shortForm.description}
+            </span>
+            {shortForm.type && (
+              <span className="short-form-type">{shortForm.type}</span>
+            )}
+          </span>
+        </>
+      ) : (
+        <span className="motion-caption">
+          <span>
+            <span className="motion-label">
+              {featured ? "Showreel" : "Motion Graphics"}
+            </span>
+            <span className="motion-title">{item.title}</span>
+          </span>
+          {featured && item.duration !== undefined && (
+            <span className="motion-duration">{formatTime(item.duration)}</span>
+          )}
+          {item.videoSrc && !item.videoAvailable && (
+            <span className="motion-duration">Unavailable</span>
+          )}
+        </span>
+      )}
+    </>
+  );
+
   return (
     <article
       id={id}
@@ -134,110 +228,39 @@ function MotionCard({
       }
       data-scroll-reveal
     >
-      <button
-        type="button"
-        className="motion-card"
-        data-no-poster={!item.posterAvailable || undefined}
-        data-depth={shortForm ? undefined : ""}
-        data-cursor={item.videoAvailable ? "PLAY" : undefined}
-        aria-label={
-          item.videoAvailable
-            ? `Play ${item.title}`
-            : `${item.title} — video unavailable`
-        }
-        aria-haspopup={item.videoAvailable ? "dialog" : undefined}
-        aria-describedby={descriptionId}
-        disabled={!item.videoAvailable}
-        onPointerEnter={
-          canPreview ? (event) => onPreview(event, item.videoSrc) : undefined
-        }
-        onPointerLeave={canPreview ? onStop : undefined}
-        onPointerCancel={canPreview ? onStop : undefined}
-        onClick={(event) => onOpen(event.currentTarget, item)}
-      >
-        {item.posterAvailable && (
-          <Image
-            className="motion-poster"
-            src={item.posterSrc}
-            alt={item.posterAlt}
-            sizes={
-              sizes ??
-              (featured
-                ? "(max-width: 640px) 100vw, 1280px"
-                : "(max-width: 640px) 100vw, 55vw")
-            }
-            fill
-            preload={featured}
-            onError={(event) => {
-              event.currentTarget.hidden = true;
-            }}
-          />
-        )}
-        {canPreview && (
-          <video
-            className="motion-preview"
-            preload="none"
-            muted
-            loop
-            playsInline
-            aria-hidden="true"
-            onPlaying={(event) => onPlaying(event.currentTarget)}
-            onError={(event) => onError(event.currentTarget)}
-          />
-        )}
-        {shortForm?.featured && <span className="motion-badge">Featured</span>}
-        {featured && <span className="motion-badge">★ FEATURED SHOWREEL</span>}
-        {item.videoAvailable && (
-          <span className="motion-play" aria-hidden="true">
-            <Play
-              size={featured || shortForm?.featured ? 24 : 17}
-              fill="currentColor"
-              strokeWidth={0}
-            />
-          </span>
-        )}
-        {shortForm ? (
-          <>
-            {item.videoAvailable && item.duration !== undefined && (
-              <span className="motion-duration">{formatTime(item.duration)}</span>
-            )}
-            {!item.videoAvailable && (
-              <span className="motion-duration">Unavailable</span>
-            )}
-            <span className="motion-caption short-form-caption">
-              <span className="motion-label">{shortForm.category}</span>
-              <span className="motion-title">{item.title}</span>
-              <span id={descriptionId} className="short-form-description">
-                {shortForm.description}
-              </span>
-              {shortForm.type && (
-                <span className="short-form-type">{shortForm.type}</span>
-              )}
-            </span>
-          </>
-        ) : (
-          <span className="motion-caption">
-            <span>
-              <span className="motion-label">
-                {featured ? "Showreel" : "Motion Graphics"}
-              </span>
-              <span className="motion-title">{item.title}</span>
-            </span>
-            {featured && item.duration !== undefined && (
-              <span className="motion-duration">{formatTime(item.duration)}</span>
-            )}
-            {!item.videoAvailable && (
-              <span className="motion-duration">Unavailable</span>
-            )}
-          </span>
-        )}
-      </button>
+      {item.videoSrc ? (
+        <button
+          type="button"
+          {...cardProps}
+          data-cursor={item.videoAvailable ? "PLAY" : undefined}
+          aria-label={
+            item.videoAvailable
+              ? `Play ${item.title}`
+              : `${item.title} — video unavailable`
+          }
+          aria-haspopup={item.videoAvailable ? "dialog" : undefined}
+          aria-describedby={descriptionId}
+          disabled={!item.videoAvailable}
+          onPointerEnter={
+            previewSrc ? (event) => onPreview(event, previewSrc) : undefined
+          }
+          onPointerLeave={previewSrc ? onStop : undefined}
+          onPointerCancel={previewSrc ? onStop : undefined}
+          onClick={(event) => onOpen(event.currentTarget, item)}
+        >
+          {content}
+        </button>
+      ) : (
+        <div {...cardProps} data-placeholder="">
+          {content}
+        </div>
+      )}
     </article>
   );
 }
 
 export function MotionGallery({ showreel, projects, variant }: MotionGalleryProps) {
-  const [selected, setSelected] = useState<GalleryItem | null>(null);
+  const [selected, setSelected] = useState<PlayableGalleryItem | null>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const modalOpen = useRef(false);
   const preview = useRef<HTMLVideoElement | null>(null);
@@ -305,11 +328,13 @@ export function MotionGallery({ showreel, projects, variant }: MotionGalleryProp
     onPreview: startPreview,
     onStop: stopPreview,
     onOpen: (button: HTMLButtonElement, item: GalleryItem) => {
+      const { videoSrc } = item;
+      if (!item.videoAvailable || !videoSrc) return;
       opener.current = button;
       modalOpen.current = true;
       stopPreview();
       setGalleryPlaying(true);
-      setSelected(item);
+      setSelected({ ...item, videoSrc });
     },
     onPlaying: (video: HTMLVideoElement) => {
       if (preview.current === video) video.setAttribute("data-playing", "");

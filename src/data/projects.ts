@@ -9,7 +9,7 @@ export interface Project {
   id: string;
   title: string;
   category: ProjectCategory;
-  videoSrc: string;
+  videoSrc?: string;
   posterSrc: string;
   posterAlt: string;
   type: string;
@@ -57,7 +57,6 @@ export const projects: readonly Project[] = [
     id: "short-02",
     title: "Talking Head 02",
     category: "Short-Form Editing",
-    videoSrc: "/videos/short-02.mp4",
     posterSrc: "/images/short-02.webp",
     posterAlt: "A speaker in a baseball cap gesturing toward the camera.",
     type: "",
@@ -71,7 +70,6 @@ export const projects: readonly Project[] = [
     id: "short-03",
     title: "Talking Head 03",
     category: "Short-Form Editing",
-    videoSrc: "/videos/short-03.mp4",
     posterSrc: "/images/short-03.webp",
     posterAlt: "A speaker in a green top beside a microphone.",
     type: "",
@@ -84,7 +82,6 @@ export const projects: readonly Project[] = [
     id: "short-04",
     title: "Talking Head 04",
     category: "Short-Form Editing",
-    videoSrc: "/videos/short-04.mp4",
     posterSrc: "/images/short-04.webp",
     posterAlt: "A speaker in glasses with yellow captions.",
     type: "",
@@ -100,7 +97,7 @@ export type GalleryMedia = Pick<
   "id" | "title" | "videoSrc" | "posterSrc" | "posterAlt" | "homeFeaturedOrder"
 >;
 
-export const featuredShowreel: GalleryMedia = {
+export const featuredShowreel: GalleryMedia & { videoSrc: string } = {
   id: "showreel",
   title: "Showreel",
   videoSrc: "/videos/showreel.mp4",
@@ -114,7 +111,6 @@ export const motionGalleryProjects: readonly GalleryMedia[] = [
   {
     id: "motion-02",
     title: "Motion 02",
-    videoSrc: "/videos/motion-02.mp4",
     posterSrc: "/images/motion-02.webp",
     posterAlt: "Still from Motion 02",
     homeFeaturedOrder: 4,
@@ -122,28 +118,24 @@ export const motionGalleryProjects: readonly GalleryMedia[] = [
   {
     id: "motion-03",
     title: "Motion 03",
-    videoSrc: "/videos/motion-03.mp4",
     posterSrc: "/images/motion-03.webp",
     posterAlt: "Still from Motion 03",
   },
   {
     id: "motion-04",
     title: "Motion 04",
-    videoSrc: "/videos/motion-04.mp4",
     posterSrc: "/images/motion-04.webp",
     posterAlt: "Still from Motion 04",
   },
   {
     id: "motion-05",
     title: "Motion 05",
-    videoSrc: "/videos/motion-05.mp4",
     posterSrc: "/images/motion-05.webp",
     posterAlt: "Still from Motion 05",
   },
   {
     id: "motion-06",
     title: "Motion 06",
-    videoSrc: "/videos/motion-06.mp4",
     posterSrc: "/images/motion-06.webp",
     posterAlt: "Still from Motion 06",
   },

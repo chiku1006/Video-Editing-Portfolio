@@ -19,7 +19,7 @@ export function WorkSection() {
     .sort((a, b) => a.order - b.order)
     .map((project) => ({
       ...withMediaAvailability(project),
-      duration: readMp4Duration(project.videoSrc),
+      duration: project.videoSrc ? readMp4Duration(project.videoSrc) : undefined,
     }));
 
   return (

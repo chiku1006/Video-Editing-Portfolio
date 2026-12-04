@@ -10,7 +10,7 @@ export function hasPublicAsset(src: string) {
 export function withMediaAvailability<T extends GalleryMedia>(item: T) {
   return {
     ...item,
-    videoAvailable: hasPublicAsset(item.videoSrc),
+    videoAvailable: Boolean(item.videoSrc && hasPublicAsset(item.videoSrc)),
     posterAvailable: hasPublicAsset(item.posterSrc),
   };
 }
